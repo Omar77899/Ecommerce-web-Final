@@ -1,0 +1,1 @@
+Starter accounts app. Configure AUTH_USER_MODEL = accounts.User BEFORE first migration. Ensure apps.accounts is in INSTALLED_APPS and SimpleJWT blacklist app is installed. Include apps.accounts.urls under api/v1. Local email console backend is useful for testing OTP. Review and test before production use.

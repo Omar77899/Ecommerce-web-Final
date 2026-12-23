@@ -1,0 +1,172 @@
+//
+1. Customer কি Login করা আছে?
+2. Product আছে কি না?
+3. Customer কোন Variant (Size/Color) নির্বাচন করেছে?
+4. পর্যাপ্ত Stock আছে কি না?
+5. Product-এর Price কত?
+6. Total Price কীভাবে Calculate হবে?
+7. Order কীভাবে Database-এ Save হবে?
+8. Order সফল হলে Stock কীভাবে Update হবে?
+
+//
+Module	যে Logic শিখবে
+Accounts	Registration, Login, JWT, Permissions
+Products	CRUD, Variant, Dynamic Attributes
+Cart	Add, Update, Delete, Stock Validation
+Orders	Checkout, Price Calculation, Order Creation
+Payments	bKash, COD, Payment Verification
+Stock	Stock Reservation, Stock Deduction
+Notifications	Email, WebSocket, Real-time Notification
+
+//
+1. Problem Understanding
+   এই Feature কেন প্রয়োজন?
+2. Logic Building
+   Python/Django ব্যবহার না করে সাধারণ ভাষায় Logic তৈরি।
+3. Code Understanding
+   তোমার নিজের কোডের প্রতিটি গুরুত্বপূর্ণ Line বুঝব।
+4. Code Without AI
+   তুমি নিজে Code লেখার চেষ্টা করবে।
+5. Postman Testing
+   API Test করে দেখবে Logic ঠিকমতো কাজ করছে কি না।
+6. Real-world Problems
+   ভুল Input, Duplicate Request, Permission Error ইত্যাদি Handle করবে।
+
+
+//
+Lesson 01 — Order Creation Logic
+- Customer একটি iPhone নির্বাচন করল।
+- Price = ৳100,000
+- Quantity = 2
+- Available Stock = 5
+- Payment Method = COD
+Backend-কে এখন Order তৈরি করতে হবে।
+
+একজন Customer-এর Cart-এ ৩টি CartItem আছে। সবগুলো কীভাবে সংগ্রহ করবে?
+cart.items.all()
+
+//
+Lesson 02 — Stock Management & Race Condition
+গুরুত্বপূর্ণ। কারণ একজন Backend Developer-কে বুঝতে হবে একই সময়ে একাধিক Customer একই Product কিনতে চাইলে কী হবে।
+
+p1 - একাধিক Request একই সময়ে Database-এর একই তথ্য পরিবর্তন করতে চাইছে।
+Execution Flow
+1. Customer A
+   Stock Row Lock করে।
+2. Customer B
+   একই Row-এর Lock-এর জন্য অপেক্ষা করে।
+3. Customer A
+   Order সফলভাবে Confirm করে Stock Update করে।
+4. Customer B
+   Lock পেয়ে Updated Stock Check করে।
+5. Final Result
+   Stock না থাকলে B-এর Order Reject হবে।
+
+//function  - @transaction.atomic, select_for_update()
+
+
+//
+Lesson 03 — Price Calculation & Order Creation
+ bulk_create() দিয়ে একসঙ্গে একাধিক OrderItem Database-এ Save করা হচ্ছে।
+- bKash: Order তৈরি হবে, Stock Reserve থাকবে। Payment Verification-এর পর Stock Deduct হবে।
+- COD: Order Confirm হবে এবং Stock সঙ্গে সঙ্গে Deduct হবে।
+
+
+//
+Lesson 04 — Database Transaction & Rollback
+    Customer ৳10,000-এর একটি Order করল।
+    Backend-কে চারটি কাজ করতে হবে:
+    1. Order তৈরি করতে হবে।
+    2. OrderItem তৈরি করতে হবে।
+    3. Payment Record তৈরি করতে হবে।
+    4. Stock Update করতে হবে।
+
+    Part 2: Transaction কী?
+    একাধিক Database Operation-কে একটি সম্পূর্ণ কাজ হিসেবে পরিচালনা করাই Transaction-এর মূল উদ্দেশ্য।
+    সব কাজ সফল হলে Commit হবে।
+    @transaction.atomic Function-এর Database Operations-কে একটি Transaction-এর মধ্যে রাখে।
+
+//
+Lesson 05 — Django ORM (Database Query Logic)
+    gt --	বড়
+    gte --	বড় অথবা সমান
+    lt --	ছোট
+    lte -- 	ছোট অথবা সমান
+    contains --	Text-এর মধ্যে আছে
+    icontains -- Case-insensitive search
+
+    - select_related() → SQL JOIN ব্যবহার করে।
+    - prefetch_related() → আলাদা Query করে Python-এ Related Data মিলিয়ে দেয়।
+
+
+//
+Lesson 06 — Django Models & Database Relationships
+    ForeignKey — One to Many (একটি Category-এর অনেক Product থাকতে পারে।)
+    OneToOneField — One to One (একজন User-এর একটি Cart থাকবে।)
+    ManyToManyField — Many to Many (- একটি Product অনেকগুলো Tag-এর সঙ্গে যুক্ত। একটি Tag অনেকগুলো Product-এর সঙ্গে যুক্ত।)
+
+    on_delete=models.PROTECT
+        CASCADE --	Parent Delete হলে Related Record-ও Delete
+        PROTECT --	Related Record থাকলে Parent Delete আটকায়
+        SET_NULL --	Parent Delete হলে ForeignKey NULL করে
+
+
+\\
+Lesson 07 — Django REST Framework Serializer
+    Serializer- JSON এবং Python Data Convert ও Validate করা
+    Frontend-এর Data Serializer-এ পাঠানোর সঠিক নিয়ম কোনটি?
+        Serializer(data=request.data)
+
+\\
+Lesson 08: Serializer-এর create(), update() এবং save()
+    attributes = validated_data.pop("attribute_values", [])
+
+     ProductAttributeValue(product=instance, **item) -- Attribute data আলাদা করতে
+    1. instance হলো যে Product-টি Update করতে চাচ্ছ।
+    2. setattr() দিয়ে Product-এর field-এর নতুন value বসানো হচ্ছে।
+    3. instance.save() দিয়ে পরিবর্তন Database-এ Save হচ্ছে।
+    4. নতুন attribute_values পাঠালে আগের Attribute Values মুছে নতুনগুলো Save হচ্ছে।
+
+
+\\
+Lesson 09: Django REST Framework Views
+View-এর কাজ কী?
+   Serializer Data validate করে। কিন্তু Database থেকে Data আনা, নতুন Data তৈরি করা, Update বা Delete করার কাজ View পরিচালনা করে।
+
+APIView কী?
+   APIView হলো DRF-এর Basic View Class। এখানে প্রতিটি HTTP Method-এর জন্য আলাদা Method লিখতে হয়।
+
+GenericAPIView আমাদের কিছু Built-in সুবিধা দেয়।
+   - queryset  ভিউ-এর জন্য প্রাথমিক ডাটা সোর্স নির্ধারণ করা।
+   - serializer_class  ডাটা ফরম্যাটিং বা সিরিয়ালাইজেশনের জন্য নির্দিষ্ট ক্লাস ম্যাপ করা।
+   - get_queryset() রিকোয়েস্টের ওপর ভিত্তি করে (যেমন: কোন ইউজার লগইন করে আছে) ডাইনামিকালি ডাটা ফিল্টার করা।
+   - get_serializer()  কোডের ভেতর সরাসরি সিরিয়ালাইজারকে কল না করে এই মেথডের মাধ্যমে সিরিয়ালাইজার অবজেক্ট তৈরি করা, যাতে ডাটা পাস করা সহজ হয়।
+
+ListAPIView - Product List দেখাতে চাইলে, দেখো, এখানে get() Method লিখতে হয়নি!
+
+CreateAPIView - নতুন Product তৈরি করার জন্য / আলাদা করে post() Method লিখতে হচ্ছে না।
+
+#ModelViewSet - একটি Class দিয়েই একাধিক CRUD Operation পরিচালনা করা যায়।
+
+
+\\
+10: Django Backend-এর সম্পূর্ণ Request-to-Response Flow
+Postman -> URL / urls.py -> View -> Serializer -> Service Layer -> Model / ORM -> Database -> JSON Response
+
+
+\\
+Lesson 11: Service Layer & Business Logic
+   Business Logic আলাদা Function-এ রাখি। এটাকেই Service Layer বলা হয়।
+
+
+\\
+Lesson 12: Authentication, JWT & Permissions
+   Authentication ও Authorization-এর পার্থক্য
+   Authentication: তুমি কে?
+   উদাহরণ: Customer Email ও Password দিয়ে Login করল।
+
+   Authorization: তুমি কী করতে পারবে?
+   উদাহরণ: Customer Product দেখতে পারবে, কিন্তু Admin-এর মতো Product Delete করতে পারবে না।
+
+
+

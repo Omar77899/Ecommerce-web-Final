@@ -1,0 +1,51 @@
+১. Category-এর কাজ:
+- Product-কে আলাদা গ্রুপে রাখা।
+- কোন Product-এর কী কী Attribute থাকবে তা নির্ধারণ করা।
+- Website-এ Category অনুযায়ী Product দেখানো।
+
+২. Attribute কী?
+Attribute হলো একটি Product-এর বৈশিষ্ট্য বা তথ্যের নাম।
+যেমন Laptop-এর ক্ষেত্রে:
+    Attribute	Value
+    RAM	        8GB
+    Storage	    512GB
+    Processor	Core i5
+    Brand	    HP
+
+৩. Dynamic Attribute কী?
+Product-এর Category অনুযায়ী প্রয়োজনীয় Attribute পরিবর্তন করা যায়।
+ধরো, তুমি আজ Laptop Category তৈরি করলে। সেখানে RAM, Storage, Processor Attribute যুক্ত করলে।
+আগামীকাল তুমি নতুন একটি Category তৈরি করলে, যেমন Camera।
+Camera-এর জন্য Megapixel, Zoom, Sensor Type Attribute যুক্ত করতে পারবে।
+তোমাকে নতুন করে Database Model বা নতুন Field তৈরি করতে হবে না।
+তোমার Admin/API থেকে নতুন Attribute তৈরি করে Category-এর সঙ্গে যুক্ত করলেই হবে।
+
+
+৪. Variant কী?
+Variant হলো একই Product-এর আলাদা আলাদা বিক্রয়যোগ্য সংস্করণ।
+প্রতিটি Variant-এর থাকতে পারে:
+- আলাদা SKU
+- আলাদা Price
+- আলাদা Stock
+- আলাদা Size বা Color
+অর্থাৎ Variant হলো Product-এর এমন সংস্করণ, যেটি আলাদাভাবে কেনা যায়।
+
+
+সবগুলো একসঙ্গে কীভাবে কাজ করে?
+1. Category তৈরি
+Laptop
+
+2. Attribute তৈরি
+RAM, Storage, Processor
+
+3. Category-এর সঙ্গে Attribute যুক্ত
+Laptop → RAM, Storage, Processor
+
+4. Product তৈরি
+HP EliteBook 840 G8
+
+5. Dynamic Attribute Value যোগ
+RAM: 16GB, Storage: 512GB, Processor: Core i5
+
+6. Product Variant তৈরি
+Black / Silver, আলাদা SKU, Price ও Stock

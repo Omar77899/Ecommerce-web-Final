@@ -1,0 +1,6 @@
+Login করা user product wishlist-এ রাখতে পারবে।
+Wishlist থেকে product remove করতে পারবে।
+একই product একাধিকবার add হবে না।
+Wishlist থেকে সরাসরি Add to Cart করতে পারবে।
+Product unavailable বা out of stock হলেও wishlist-এ রাখতে পারবে।
+Product delete হলে wishlist-এর invalid reference থাকবে না।

@@ -1,0 +1,64 @@
+কী কী কাজ করবে:
+- প্রতিটি product variant-এর আলাদা stock থাকবে।
+- Stock increase / decrease করা যাবে।
+- Stock history রাখা যাবে।
+- Out of stock হলে product কেনা যাবে না।
+- Available stock অনুযায়ী product status পরিবর্তন হবে।
+- একসঙ্গে একাধিক customer order করলে stock যেন negative না হয়।
+
+
+
+প্রশ্ন ১: কোনো product-এর stock 0 হলে customer কি order করতে পারবে?
+
+না। Stock 0 হলে:
+- Add to Cart করা যাবে না।
+- আগে থেকে Cart-এ থাকলে Checkout করা যাবে না।
+- API থেকে সরাসরি order দিলেও reject হবে।
+- Response হবে: Product is out of stock.
+
+
+প্রশ্ন ২: Product-এর color বা size কি automatically change হবে?
+হ্যাঁ, তবে এখানে একটা গুরুত্বপূর্ণ বিষয় আছে।
+ variants: hisabe kinta parbe, jei color er product gula Available ase.
+
+
+
+প্রশ্ন ৩: Payment করা হয়নি, কিন্তু Cart-এ product আছে। অন্য কেউ কি একই product কিনতে পারবে?
+
+হ্যাঁ। এটাই সাধারণ e-commerce system-এর সঠিক আচরণ।
+
+Cart-এ Add করা মানে product reserve করা নয়।
+
+উদাহরণ:
+- Stock = 5
+- Customer A Cart-এ 3টি রাখল।
+- Customer B Cart-এ 3টি রাখল।
+দুজনই Cart-এ রাখতে পারবে। কিন্তু checkout-এর সময় stock যাচাই হবে।
+
+আমাদের system-এ নিচের নিয়ম থাকবে:
+ঘটনা	Stock
+Cart-এ Add	পরিবর্তন হবে না
+Order/Checkout শুরু	Stock reserve হবে
+Payment successful	Reserved stock বিক্রি হিসেবে গণ্য হবে
+Payment failed/expired	Reserved stock release হবে
+Order cancel	নিয়ম অনুযায়ী stock release হবে
+
+একটি গুরুত্বপূর্ণ বিষয়: তোমার বর্তমান project-এ payment gateway বা payment status এখনো নেই। তাই payment success/failure-এর পূর্ণ workflow এখনই নেই। আমরা এমন architecture রাখব, যাতে পরে payment integration সহজ হয়।
+
+
+
+2.2 একই সময়ে দুইজন Checkout করলে কী হবে?
+এটাকে বলা হয় Race Condition / Concurrent Stock Update।
+
+উদাহরণ:
+- Available stock = 5
+- Customer A কিনতে চায় 4টি।
+- Customer B কিনতে চায় 3টি।
+দুজন একসঙ্গে checkout করলেও মোট 7টি বিক্রি হতে দেওয়া যাবে না।
+
+আমাদের solution:
+- Database transaction (transaction.atomic)
+- Stock validation
+- Atomic stock reservation
+- Database-level concurrency protection
+- Stock কখনো negative হতে পারবে না।
